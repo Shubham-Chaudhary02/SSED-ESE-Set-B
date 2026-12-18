@@ -1,0 +1,57 @@
+apiVersion: 1
+groups:
+    - orgId: 1
+      name: food-ordering-alerts
+      folder: Food Ordering Alerts
+      interval: 1m
+      rules:
+        - uid: ag7mv13s053b4d
+          title: High P95 Latency
+          condition: C
+          data:
+            - refId: A
+              relativeTimeRange:
+                from: 600
+                to: 0
+              datasourceUid: fg7mr6ly6apz4e
+              model:
+                editorMode: code
+                expr: histogram_quantile(0.95,sum by(le)(rate(http_server_requests_seconds_bucket[5m]))) * (sum(rate(http_server_requests_seconds_count[5m])) > bool 0.1)
+                instant: true
+                intervalMs: 1000
+                legendFormat: __auto
+                maxDataPoints: 43200
+                range: false
+                refId: A
+            - refId: C
+              datasourceUid: __expr__
+              model:
+                conditions:
+                    - evaluator:
+                        params:
+                            - 1
+                        type: gt
+                      operator:
+                        type: and
+                      query:
+                        params:
+                            - C
+                      reducer:
+                        params: []
+                        type: last
+                      type: query
+                datasource:
+                    type: __expr__
+                    uid: __expr__
+                expression: A
+                intervalMs: 1000
+                maxDataPoints: 43200
+                refId: C
+                type: threshold
+          noDataState: NoData
+          execErrState: Error
+          for: 2m
+          annotations:
+            description: P95 latency exceeds 1 second for 2 minutes when request rate is above 0.1 requests per second.
+            summary: High P95 Latency Detected
+          isPaused: false
